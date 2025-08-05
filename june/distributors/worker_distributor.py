@@ -149,8 +149,9 @@ class WorkerDistributor:
         )
         self.work_msoa_woman_rnd = work_msoa_woman_rv.rvs(size=n_workers)
         # companies data
+        #  TODO porque sí... PORQUE?? CAMBIAR!
         numbers = np.arange(1, 22)
-        m_col = [col for col in self.sex_per_sector_df.columns.values if "m " in col]
+        m_col = [col for col in self.sex_per_sector_df.columns.values if "m " in col] # self.sex_per_sector_df sale de industry_by_sex_ew.csv load_sex_per_sector
 
         f_col = [col for col in self.sex_per_sector_df.columns.values if "f " in col]
         self.sector_dict = {
@@ -161,6 +162,7 @@ class WorkerDistributor:
             distribution_female = (
                 self.sex_per_sector_df.loc[area_name][f_col].fillna(0).values
             )
+            # genera numbers números aleantorios con con la distribución la probabilidad dad por distribution femail
             self.sector_distribution_female = rv_discrete(
                 values=(numbers, distribution_female)
             )

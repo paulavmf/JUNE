@@ -9,16 +9,16 @@ from june import paths
 from june.demography.person import Person
 
 default_hierarchy_filename = (
-    paths.data_path / "input/geography/area_super_area_region.csv"
+        paths.data_path / "input/geography/area_super_area_region.csv"
 )
 default_area_coord_filename = (
-    paths.data_path / "input/geography/area_coordinates_sorted.csv"
+        paths.data_path / "input/geography/area_coordinates_sorted.csv"
 )
 default_superarea_coord_filename = (
-    paths.data_path / "input/geography/super_area_coordinates_sorted.csv"
+        paths.data_path / "input/geography/super_area_coordinates_sorted.csv"
 )
 default_area_socioeconomic_index_filename = (
-    paths.data_path / "input/geography/socioeconomic_index.csv"
+        paths.data_path / "input/geography/socioeconomic_index.csv"
 )
 
 logger = logging.getLogger(__name__)
@@ -50,11 +50,11 @@ class Area:
     _id = count()
 
     def __init__(
-        self,
-        name: str = None,
-        super_area: "SuperArea" = None,
-        coordinates: Tuple[float, float] = None,
-        socioeconomic_index: float = None,
+            self,
+            name: str = None,
+            super_area: "SuperArea" = None,
+            coordinates: Tuple[float, float] = None,
+            socioeconomic_index: float = None,
     ):
         """
         Coordinate is given in the format [Y, X] where X is longitude and Y is latitude.
@@ -76,8 +76,12 @@ class Area:
 
     def populate(self, demography, ethnicity=True, comorbidity=True):
         for person in demography.populate(
-            self.name, ethnicity=ethnicity, comorbidity=comorbidity
+                self.name, ethnicity=ethnicity, comorbidity=comorbidity
         ):
+            self.add(person)
+
+    def populate_from_csv(self, demography, csv_file_path):
+        for person in demography.populate_from_csv(self.name, csv_file_path):
             self.add(person)
 
     @property
@@ -184,11 +188,11 @@ class SuperArea:
     _id = count()
 
     def __init__(
-        self,
-        name: Optional[str] = None,
-        areas: List[Area] = None,
-        coordinates: Tuple[float, float] = None,
-        region: Optional[str] = None,
+            self,
+            name: Optional[str] = None,
+            areas: List[Area] = None,
+            coordinates: Tuple[float, float] = None,
+            region: Optional[str] = None,
     ):
         self.id = next(self._id)
         self.name = name
@@ -340,7 +344,7 @@ class Region:
     _id = count()
 
     def __init__(
-        self, name: Optional[str] = None, super_areas: List[SuperAreas] = None
+            self, name: Optional[str] = None, super_areas: List[SuperAreas] = None
     ):
         self.id = next(self._id)
         self.name = name
@@ -411,7 +415,7 @@ class Regions:
 
 class Geography:
     def __init__(
-        self, areas: List[Area], super_areas: List[SuperArea], regions: List[Region]
+            self, areas: List[Area], super_areas: List[SuperArea], regions: List[Region]
     ):
         """
         Generate hierachical devision of geography.
@@ -442,10 +446,10 @@ class Geography:
 
     @classmethod
     def _create_areas(
-        cls,
-        area_coords: pd.DataFrame,
-        super_area: pd.DataFrame,
-        socioeconomic_indices: pd.Series,
+            cls,
+            area_coords: pd.DataFrame,
+            super_area: pd.DataFrame,
+            socioeconomic_indices: pd.Series,
     ) -> List[Area]:
         """
         Applies the _create_area function throught the area_coords dataframe.
@@ -486,12 +490,12 @@ class Geography:
 
     @classmethod
     def _create_super_areas(
-        cls,
-        super_area_coords: pd.DataFrame,
-        area_coords: pd.DataFrame,
-        area_socioeconomic_indices: pd.Series,
-        region: "Region",
-        hierarchy: pd.DataFrame,
+            cls,
+            super_area_coords: pd.DataFrame,
+            area_coords: pd.DataFrame,
+            area_socioeconomic_indices: pd.Series,
+            region: "Region",
+            hierarchy: pd.DataFrame,
     ) -> List[Area]:
         """
         Applies the _create_super_area function throught the super_area_coords dataframe.
@@ -549,12 +553,12 @@ class Geography:
 
     @classmethod
     def create_geographical_units(
-        cls,
-        hierarchy: pd.DataFrame,
-        area_coordinates: pd.DataFrame,
-        super_area_coordinates: pd.DataFrame,
-        area_socioeconomic_indices: pd.Series,
-        sort_identifiers=True,
+            cls,
+            hierarchy: pd.DataFrame,
+            area_coordinates: pd.DataFrame,
+            super_area_coordinates: pd.DataFrame,
+            area_socioeconomic_indices: pd.Series,
+            sort_identifiers=True,
     ):
         """
         Create geo-graph of the used geographical units.
@@ -596,15 +600,16 @@ class Geography:
         )
         return areas, super_areas, regions
 
+
     @classmethod
     def from_file(
-        cls,
-        filter_key: Optional[Dict[str, list]] = None,
-        hierarchy_filename: str = default_hierarchy_filename,
-        area_coordinates_filename: str = default_area_coord_filename,
-        super_area_coordinates_filename: str = default_superarea_coord_filename,
-        area_socioeconomic_index_filename: str = default_area_socioeconomic_index_filename,
-        sort_identifiers=True,
+            cls,
+            filter_key: Optional[Dict[str, list]] = None,
+            hierarchy_filename: str = default_hierarchy_filename,
+            area_coordinates_filename: str = default_area_coord_filename,
+            super_area_coordinates_filename: str = default_superarea_coord_filename,
+            area_socioeconomic_index_filename: str = default_area_socioeconomic_index_filename,
+            sort_identifiers=True,
     ) -> "Geography":
         """
         Load data from files and construct classes capable of generating

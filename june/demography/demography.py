@@ -276,6 +276,43 @@ class Demography:
             people.append(person)  # add person to population
         return Population(people=people)
 
+    def populate_from_csv(self, area_name, csv_file_path: str) -> Population:
+        """
+        Generate population from a CSV file with information about each person.
+
+        Parameters
+        ----------
+        area_name
+        csv_file_path : str
+            The path to the CSV file containing the information of each person.
+
+        Returns
+        -------
+        Population
+            A Population object containing people generated from the CSV file data.
+        """
+        # Leer el archivo CSV en un DataFrame de pandas
+        df = pd.read_csv(csv_file_path)
+        df = df[df['area'] == area_name]
+
+        # Lista para almacenar los objetos 'Person'
+        people = []
+
+        # Iterar sobre cada fila del DataFrame
+        for index, row in df.iterrows():
+            # Crear una nueva persona desde los atributos de la fila
+            person = Person.from_attributes(
+                age=row['age'],
+                sex=row['sex'],
+                ethnicity=row.get('ethnicity', None),  # Usa `None` si no está presente
+                comorbidity=row.get('comorbidity', None)  # Usa `None` si no está presente
+            )
+            # Añadir la persona a la lista de población
+            people.append(person)
+
+        return Population(people=people)
+
+
     @classmethod
     def for_geography(
         cls,

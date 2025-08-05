@@ -1,6 +1,8 @@
 import logging
-from typing import Optional
+from typing import Optional, List
+import pandas as pd
 from june.demography import Demography, Population
+from june.demography import Person
 from june.distributors import (
     SchoolDistributor,
     HospitalDistributor,
@@ -39,6 +41,22 @@ def _populate_areas(areas: Areas, demography, ethnicity=True, comorbidity=True):
     return people
 
 
+def _populate_from_csv(areas: Areas, geography, csv_file_path):
+    logger.info("Populating areas")
+    people = Population()
+    area_names = [area.name for area in geography.areas]
+    demography = Demography(
+        area_names=area_names,
+        age_sex_generators=dict()
+    )
+    for area in areas:
+        area.populate_from_csv(demography, csv_file_path=csv_file_path)
+        people.extend(area.people)
+        n_people = len(people)
+        logger.info(f"Areas populated. This world's population is: {n_people}")
+        return people
+
+
 class World:
     """
     This Class creates the world that will later be simulated.
@@ -52,6 +70,11 @@ class World:
         a special group because they require a mix of both groups (we need to fix
         this later).
         """
+        """
+        Solo utilizaré areas y super_areas.
+        no utilizo el atributo hospitals?
+        """
+
         self.areas = None
         self.super_areas = None
         self.regions = None
@@ -161,11 +184,11 @@ class World:
 
 
 def generate_world_from_geography(
-    geography: Geography,
-    demography: Optional[Demography] = None,
-    include_households=True,
-    ethnicity=True,
-    comorbidity=True,
+        geography: Geography,
+        demography: Optional[Demography] = None,
+        include_households=True,
+        ethnicity=True,
+        comorbidity=True,
 ):
     """
     Initializes the world given a geometry. The demography is calculated
@@ -184,4 +207,52 @@ def generate_world_from_geography(
             setattr(world, possible_group, geography_group)
     world.distribute_people(include_households=include_households)
     world.cemeteries = Cemeteries()
+    return world
+
+
+def generate_world_from_csv(
+        geography: Geography,
+        possible_groups: List[str],
+        csv_file_path: str,
+        include_households=True
+
+):
+    """
+
+    Parameters
+    ----------
+    geography
+    possible_groups
+
+                possible_groups = [
+                "households",
+                "care_homes",
+                "schools",
+                "hospitals",
+                "companies",
+                "universities",
+                "pubs",
+                "groceries",
+                "cinemas",
+            ]
+
+    csv_file_path
+    include_households
+
+    Returns
+    -------
+
+    """
+
+    world = World()
+    world.areas = geography.areas
+    world.super_areas = geography.super_areas
+    world.regions = geography.regions
+    world.people = _populate_from_csv(world.areas, geography, csv_file_path)
+    for possible_group in possible_groups:
+        geography_group = getattr(geography, possible_group)
+        if geography_group is not None:
+            setattr(world, possible_group, geography_group)
+    world.distribute_people(include_households=False)  # TODO mirar esto
+    # world.cemeteries = Cemeteries()
     return world
